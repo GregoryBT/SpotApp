@@ -1,5 +1,4 @@
-import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
-import { sampleStreamingHistory } from '../data/sampleData';
+import React, { createContext, useContext, useState, useMemo } from 'react';
 
 const DataContext = createContext();
 
@@ -17,27 +16,51 @@ export const DataProvider = ({ children }) => {
     dateRange: { start: null, end: null },
     platform: 'All',
     country: 'All',
-    hideShortPlays: true, // Default to true as per requirements: "Masquer les écoutes < 30s"
+    hideShortPlays: true,
   });
+  const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    // In a real app, you would load all JSON chunks here and merge them.
-    // For now, we load our mock data.
-    const mergedData = [...sampleStreamingHistory].map(item => ({
-      ...item,
-      // Ensure nulls are handled gracefully
-      master_metadata_track_name: item.master_metadata_track_name || 'Unknown Track',
-      master_metadata_album_artist_name: item.master_metadata_album_artist_name || 'Unknown Artist',
-      parsed_date: new Date(item.ts),
-    }));
+  const loadFiles = async (files) => {
+    setIsLoading(true);
+    let allData = [];
     
-    // Sort by timestamp
-    mergedData.sort((a, b) => a.parsed_date - b.parsed_date);
-    
-    setRawData(mergedData);
-  }, []);
+    try {
+      for (let file of files) {
+        if (!file.name.endsWith('.json')) continue;
+        
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        
+        if (Array.isArray(parsed)) {
+          allData = allData.concat(parsed);
+        }
+      }
 
-  // Compute available filter options dynamically
+      const mergedData = allData.map(item => ({
+        ...item,
+        master_metadata_track_name: item.master_metadata_track_name || item.trackName || 'Inconnu',
+        master_metadata_album_artist_name: item.master_metadata_album_artist_name || item.artistName || 'Inconnu',
+        master_metadata_album_album_name: item.master_metadata_album_album_name || 'Inconnu',
+        parsed_date: new Date(item.ts || item.endTime),
+        ms_played: item.ms_played || item.msPlayed || 0,
+        platform: item.platform || 'Inconnu',
+        conn_country: item.conn_country || 'XX',
+      }));
+      
+      mergedData.sort((a, b) => a.parsed_date - b.parsed_date);
+      setRawData(mergedData);
+    } catch (err) {
+      console.error('Erreur lors du parsing :', err);
+      alert("Erreur lors de la lecture des fichiers JSON. Vérifiez qu'ils soient au bon format Spotify.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const clearData = () => {
+    setRawData([]);
+  };
+
   const filterOptions = useMemo(() => {
     if (!rawData.length) return { platforms: [], countries: [], minDate: null, maxDate: null };
     
@@ -54,31 +77,20 @@ export const DataProvider = ({ children }) => {
     });
 
     return {
-      platforms: ['All', ...Array.from(platforms)],
-      countries: ['All', ...Array.from(countries)],
+      platforms: ['All', ...Array.from(platforms).sort()],
+      countries: ['All', ...Array.from(countries).sort()],
       minDate,
       maxDate
     };
   }, [rawData]);
 
-  // Apply filters linearly
   const filteredData = useMemo(() => {
     return rawData.filter(item => {
-      // 1. Hide short plays (< 30s = < 30000ms)
-      if (filters.hideShortPlays && item.ms_played < 30000) {
-        return false;
-      }
-      
-      // 2. Date Range
+      if (filters.hideShortPlays && item.ms_played < 30000) return false;
       if (filters.dateRange.start && item.parsed_date < filters.dateRange.start) return false;
       if (filters.dateRange.end && item.parsed_date > filters.dateRange.end) return false;
-      
-      // 3. Platform
       if (filters.platform !== 'All' && item.platform !== filters.platform) return false;
-      
-      // 4. Country
       if (filters.country !== 'All' && item.conn_country !== filters.country) return false;
-      
       return true;
     });
   }, [rawData, filters]);
@@ -89,6 +101,9 @@ export const DataProvider = ({ children }) => {
     filters,
     setFilters,
     filterOptions,
+    loadFiles,
+    isLoading,
+    clearData
   };
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, Music, Activity, ArrowLeftRight, Database } from 'lucide-react';
+import { LayoutDashboard, Users, Music, Activity, ArrowLeftRight, Database, LogOut } from 'lucide-react';
 import clsx from 'clsx';
+import { useData } from '../context/DataContext';
 
 const navItems = [
   { name: 'Dashboard', path: '/', icon: LayoutDashboard },
@@ -12,6 +13,8 @@ const navItems = [
 ];
 
 export default function Sidebar() {
+  const { clearData } = useData();
+
   return (
     <div className="w-64 bg-[#000000] h-screen fixed top-0 left-0 flex flex-col p-6 text-white overflow-y-auto">
       <div className="flex items-center gap-3 mb-10">
@@ -35,6 +38,16 @@ export default function Sidebar() {
           </NavLink>
         ))}
       </nav>
+
+      <div className="mt-auto pt-6 border-t border-[#282828]">
+        <button 
+          onClick={clearData}
+          className="flex items-center gap-4 px-4 py-3 w-full rounded-md transition-colors font-medium text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 text-left"
+        >
+          <LogOut size={20} />
+          Changer de données
+        </button>
+      </div>
     </div>
   );
 }
