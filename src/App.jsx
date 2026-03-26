@@ -9,6 +9,7 @@ import Habits from './components/Habits';
 import Comparison from './components/Comparison';
 import RawData from './components/RawData';
 import UploadPage from './components/UploadPage';
+import TrackDetail from './components/TrackDetail';
 
 const AppContent = () => {
   const { rawData } = useData();
@@ -24,6 +25,7 @@ const AppContent = () => {
           <Route index element={<Dashboard />} />
           <Route path="artists" element={<Artists />} />
           <Route path="artist/:name" element={<ArtistDetail />} />
+          <Route path="track/:artist/:name" element={<TrackDetail />} />
           <Route path="tracks" element={<Tracks />} />
           <Route path="habits" element={<Habits />} />
           <Route path="comparison" element={<Comparison />} />

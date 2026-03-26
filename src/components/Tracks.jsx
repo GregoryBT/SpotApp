@@ -2,12 +2,15 @@ import { useState, useMemo } from 'react';
 import { useData } from '../context/DataContext';
 import { msToHoursMinutes } from '../utils/dataUtils';
 import { format } from 'date-fns';
-import { ArrowUpDown } from 'lucide-react';
+import { ArrowUpDown, Search } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export default function Tracks() {
   const { filteredData } = useData();
+  const navigate = useNavigate();
   
   const [sortConfig, setSortConfig] = useState({ key: 'totalMs', direction: 'desc' });
+  const [search, setSearch] = useState('');
 
   const trackStats = useMemo(() => {
     const stats = {};
@@ -46,7 +49,6 @@ export default function Tracks() {
       skipPercent: s.plays > 0 ? (s.skips / s.plays) * 100 : 0,
     }));
 
-    // Sorting
     list.sort((a, b) => {
       if (a[sortConfig.key] < b[sortConfig.key]) {
         return sortConfig.direction === 'asc' ? -1 : 1;
@@ -57,8 +59,13 @@ export default function Tracks() {
       return 0;
     });
 
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      return list.filter(t => t.name.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q));
+    }
+
     return list;
-  }, [filteredData, sortConfig]);
+  }, [filteredData, sortConfig, search]);
 
   const requestSort = (key) => {
     let direction = 'desc';
@@ -82,9 +89,21 @@ export default function Tracks() {
 
   return (
     <div className="bg-[#181818] rounded-xl border border-[#282828] overflow-hidden">
-      <div className="p-6 border-b border-[#282828]">
-        <h2 className="text-2xl font-bold">Classement Titres</h2>
-        <p className="text-[#B3B3B3] text-sm mt-1">{trackStats.length} titres trouvés</p>
+      <div className="p-6 border-b border-[#282828] flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold">Classement Titres</h2>
+          <p className="text-[#B3B3B3] text-sm mt-1">{trackStats.length} titres trouvés</p>
+        </div>
+        <div className="relative">
+          <Search className="absolute left-3 top-2.5 text-[#B3B3B3]" size={18} />
+          <input 
+            type="text" 
+            placeholder="Rechercher titre ou artiste..." 
+            className="pl-10 pr-4 py-2 bg-[#282828] border border-[#3E3E3E] rounded-full text-white outline-none focus:border-[#1DB954] focus:ring-1 focus:ring-[#1DB954] w-64 text-sm transition-all"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
+        </div>
       </div>
       
       <div className="overflow-x-auto">
@@ -104,18 +123,19 @@ export default function Tracks() {
             {trackStats.slice(0, 100).map((track, idx) => (
               <tr 
                 key={track.key} 
-                className="border-b border-[#282828]/50 hover:bg-[#282828] transition-colors"
+                className="border-b border-[#282828]/50 hover:bg-[#282828] cursor-pointer transition-colors"
+                onClick={() => navigate(`/track/${encodeURIComponent(track.artist)}/${encodeURIComponent(track.name)}`)}
               >
                 <td className="py-3 px-4 font-bold text-white flex items-center gap-3">
                   <span className="text-[#B3B3B3] w-6">{idx + 1}</span>
-                  {track.name}
+                  <div className="max-w-[200px] truncate" title={track.name}>{track.name}</div>
                 </td>
-                <td className="py-3 px-4 text-[#B3B3B3] font-medium">{track.artist}</td>
+                <td className="py-3 px-4 text-[#B3B3B3] font-medium min-w-[150px]">{track.artist}</td>
                 <td className="py-3 px-4 text-[#B3B3B3] truncate max-w-[150px]" title={track.album}>{track.album}</td>
                 <td className="py-3 px-4 text-[#1DB954] font-medium">{msToHoursMinutes(track.totalMs)}</td>
                 <td className="py-3 px-4">{track.plays.toLocaleString()}</td>
                 <td className="py-3 px-4">{track.skipPercent.toFixed(1)}%</td>
-                <td className="py-3 px-4 text-[#B3B3B3] text-xs">
+                <td className="py-3 px-4 text-[#B3B3B3] text-xs min-w-[120px]">
                   {format(track.firstPlay, 'dd/MM/yyyy')} <br/> 
                   {format(track.lastPlay, 'dd/MM/yyyy')}
                 </td>
