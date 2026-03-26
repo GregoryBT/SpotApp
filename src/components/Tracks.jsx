@@ -59,6 +59,10 @@ export default function Tracks() {
       return 0;
     });
 
+    list.forEach((t, index) => {
+      t.globalRank = index + 1;
+    });
+
     if (search.trim()) {
       const q = search.toLowerCase();
       return list.filter(t => t.name.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q));
@@ -120,14 +124,14 @@ export default function Tracks() {
             </tr>
           </thead>
           <tbody>
-            {trackStats.slice(0, 100).map((track, idx) => (
+            {trackStats.slice(0, 100).map((track) => (
               <tr 
                 key={track.key} 
                 className="border-b border-[#282828]/50 hover:bg-[#282828] cursor-pointer transition-colors"
                 onClick={() => navigate(`/track/${encodeURIComponent(track.artist)}/${encodeURIComponent(track.name)}`)}
               >
                 <td className="py-3 px-4 font-bold text-white flex items-center gap-3">
-                  <span className="text-[#B3B3B3] w-6">{idx + 1}</span>
+                  <span className="text-[#B3B3B3] w-6">{track.globalRank}</span>
                   <div className="max-w-[200px] truncate" title={track.name}>{track.name}</div>
                 </td>
                 <td className="py-3 px-4 text-[#B3B3B3] font-medium min-w-[150px]">{track.artist}</td>

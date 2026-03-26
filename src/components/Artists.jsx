@@ -55,6 +55,10 @@ export default function Artists() {
       return 0;
     });
 
+    list.forEach((a, index) => {
+      a.globalRank = index + 1;
+    });
+
     if (search.trim()) {
       const q = search.toLowerCase();
       return list.filter(a => a.name.toLowerCase().includes(q));
@@ -116,14 +120,14 @@ export default function Artists() {
             </tr>
           </thead>
           <tbody>
-            {artistStats.slice(0, 100).map((artist, idx) => (
+            {artistStats.slice(0, 100).map((artist) => (
               <tr 
                 key={artist.name} 
                 className="border-b border-[#282828]/50 hover:bg-[#282828] cursor-pointer transition-colors"
                 onClick={() => navigate(`/artist/${encodeURIComponent(artist.name)}`)}
               >
                 <td className="py-3 px-4 font-bold text-white flex items-center gap-3">
-                  <span className="text-[#B3B3B3] w-6">{idx + 1}</span>
+                  <span className="text-[#B3B3B3] w-6">{artist.globalRank}</span>
                   {artist.name}
                 </td>
                 <td className="py-3 px-4 text-[#1DB954] font-medium">{msToHoursMinutes(artist.totalMs)}</td>
