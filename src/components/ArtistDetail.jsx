@@ -13,6 +13,17 @@ export default function ArtistDetail() {
   const { filteredData } = useData();
 
   const artistData = useMemo(() => {
+    // 1. Compute global rank efficiently
+    const allArtistsStats = {};
+    filteredData.forEach(item => {
+      const art = item.master_metadata_album_artist_name || 'Inconnu';
+      allArtistsStats[art] = (allArtistsStats[art] || 0) + item.ms_played;
+    });
+    
+    // Convert to sorted array to determine rank
+    const sortedRanks = Object.entries(allArtistsStats).sort((a, b) => b[1] - a[1]);
+    const rank = sortedRanks.findIndex(r => r[0] === decodedName) + 1;
+
     const data = filteredData.filter(i => i.master_metadata_album_artist_name === decodedName);
     
     if (!data.length) return null;
@@ -62,6 +73,7 @@ export default function ArtistDetail() {
       }));
 
     return {
+      rank,
       totalMs,
       plays: data.length,
       skipPercent: (skips / data.length) * 100,
@@ -100,7 +112,10 @@ export default function ArtistDetail() {
       <div className="bg-[#181818] rounded-xl p-8 border border-[#282828] flex items-end gap-6 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-[#1DB954] rounded-full blur-[120px] opacity-10 -mr-10 -mt-20 pointer-events-none"></div>
         <div className="relative z-10">
-          <h1 className="text-5xl font-black mb-6 tracking-tighter">{decodedName}</h1>
+          <h1 className="text-5xl font-black mb-6 tracking-tighter flex items-center gap-4">
+            <span className="text-[#1DB954]">#{artistData.rank}</span>
+            {decodedName}
+          </h1>
           <div className="flex gap-8">
             <div>
               <p className="text-[#B3B3B3] text-sm font-medium">Temps Total</p>

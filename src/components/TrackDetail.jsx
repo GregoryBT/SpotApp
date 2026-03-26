@@ -14,6 +14,19 @@ export default function TrackDetail() {
   const { filteredData } = useData();
 
   const trackData = useMemo(() => {
+    // 1. Compute global rank
+    const allTracksStats = {};
+    filteredData.forEach(item => {
+      const art = item.master_metadata_album_artist_name || 'Inconnu';
+      const trk = item.master_metadata_track_name || 'Inconnu';
+      const tId = `${trk} - ${art}`;
+      allTracksStats[tId] = (allTracksStats[tId] || 0) + item.ms_played;
+    });
+    
+    const sortedRanks = Object.entries(allTracksStats).sort((a, b) => b[1] - a[1]);
+    const targetTid = `${decodedName} - ${decodedArtist}`;
+    const rank = sortedRanks.findIndex(r => r[0] === targetTid) + 1;
+
     const data = filteredData.filter(i => 
       (i.master_metadata_album_artist_name || 'Inconnu') === decodedArtist && 
       (i.master_metadata_track_name || 'Inconnu') === decodedName
@@ -58,6 +71,7 @@ export default function TrackDetail() {
       }));
 
     return {
+      rank,
       totalMs,
       plays: data.length,
       skipPercent: (skips / data.length) * 100,
@@ -103,7 +117,10 @@ export default function TrackDetail() {
       <div className="bg-[#181818] rounded-xl p-8 border border-[#282828] flex items-end gap-6 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-[#1DB954] rounded-full blur-[120px] opacity-10 -mr-10 -mt-20 pointer-events-none"></div>
         <div className="relative z-10 w-full">
-          <h1 className="text-4xl font-black mb-1 tracking-tighter max-w-3xl truncate" title={decodedName}>{decodedName}</h1>
+          <h1 className="text-4xl font-black mb-1 tracking-tighter max-w-3xl truncate flex items-center gap-3" title={decodedName}>
+            <span className="text-[#1DB954] shrink-0">#{trackData.rank}</span>
+            <span className="truncate">{decodedName}</span>
+          </h1>
           <h2 className="text-xl text-[#B3B3B3] font-medium mb-6">{decodedArtist} • {trackData.album}</h2>
           
           <div className="flex flex-wrap gap-8">
