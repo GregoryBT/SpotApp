@@ -156,7 +156,7 @@ export default function TrackDetail() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart layout="vertical" data={trackData.topPlatforms} margin={{ top: 0, right: 0, left: 40, bottom: 0 }}>
                 <XAxis type="number" hide />
-                <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: '#B3B3B3', fontSize: 12 }} width={120} />
+                <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: '#B3B3B3', fontSize: 12 }} width={140} tickFormatter={(n) => typeof n === 'string' && n.length > 20 ? n.slice(0, 20) + '...' : n} />
                 <Tooltip content={<CustomTooltip />} cursor={{ fill: '#282828' }} />
                 <Bar dataKey="count" fill="#1DB954" radius={[0, 4, 4, 0]} barSize={20} />
               </BarChart>

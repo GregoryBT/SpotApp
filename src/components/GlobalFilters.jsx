@@ -6,6 +6,17 @@ export default function GlobalFilters() {
   return (
     <div className="bg-[#181818] rounded-xl p-5 mb-6 flex flex-wrap items-center gap-8 text-sm text-[#B3B3B3] shadow-md border border-[#282828]">
       <div className="flex items-center gap-3">
+        <label className="font-semibold text-white">Année :</label>
+        <select 
+          className="bg-[#282828] text-white rounded-md px-3 py-1.5 outline-none focus:ring-1 focus:ring-[#1DB954] cursor-pointer"
+          value={filters.year}
+          onChange={(e) => setFilters({ ...filters, year: e.target.value })}
+        >
+          {filterOptions.years.map(y => <option key={y} value={y}>{y === 'All' ? 'Toutes' : y}</option>)}
+        </select>
+      </div>
+
+      <div className="flex items-center gap-3">
         <label className="font-semibold text-white">Platforme :</label>
         <select 
           className="bg-[#282828] text-white rounded-md px-3 py-1.5 outline-none focus:ring-1 focus:ring-[#1DB954] cursor-pointer"

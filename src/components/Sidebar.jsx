@@ -8,7 +8,6 @@ const navItems = [
   { name: 'Artistes', path: '/artists', icon: Users },
   { name: 'Titres', path: '/tracks', icon: Music },
   { name: 'Habitudes', path: '/habits', icon: Activity },
-  { name: 'Comparaison', path: '/comparison', icon: ArrowLeftRight },
   { name: 'Données brutes', path: '/raw', icon: Database },
 ];
 

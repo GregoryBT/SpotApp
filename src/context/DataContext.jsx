@@ -14,6 +14,7 @@ export const DataProvider = ({ children }) => {
   const [rawData, setRawData] = useState([]);
   const [filters, setFilters] = useState({
     dateRange: { start: null, end: null },
+    year: 'All',
     platform: 'All',
     country: 'All',
     hideShortPlays: true,
@@ -62,16 +63,18 @@ export const DataProvider = ({ children }) => {
   };
 
   const filterOptions = useMemo(() => {
-    if (!rawData.length) return { platforms: [], countries: [], minDate: null, maxDate: null };
+    if (!rawData.length) return { platforms: [], countries: [], years: [], minDate: null, maxDate: null };
     
     const platforms = new Set();
     const countries = new Set();
+    const yearsSet = new Set();
     let minDate = rawData[0].parsed_date;
     let maxDate = rawData[0].parsed_date;
 
     rawData.forEach(item => {
       if (item.platform) platforms.add(item.platform);
       if (item.conn_country) countries.add(item.conn_country);
+      if (item.parsed_date) yearsSet.add(item.parsed_date.getFullYear().toString());
       if (item.parsed_date < minDate) minDate = item.parsed_date;
       if (item.parsed_date > maxDate) maxDate = item.parsed_date;
     });
@@ -79,6 +82,7 @@ export const DataProvider = ({ children }) => {
     return {
       platforms: ['All', ...Array.from(platforms).sort()],
       countries: ['All', ...Array.from(countries).sort()],
+      years: ['All', ...Array.from(yearsSet).sort().reverse()],
       minDate,
       maxDate
     };
@@ -87,6 +91,7 @@ export const DataProvider = ({ children }) => {
   const filteredData = useMemo(() => {
     return rawData.filter(item => {
       if (filters.hideShortPlays && item.ms_played < 30000) return false;
+      if (filters.year !== 'All' && item.parsed_date.getFullYear().toString() !== filters.year) return false;
       if (filters.dateRange.start && item.parsed_date < filters.dateRange.start) return false;
       if (filters.dateRange.end && item.parsed_date > filters.dateRange.end) return false;
       if (filters.platform !== 'All' && item.platform !== filters.platform) return false;

@@ -6,7 +6,6 @@ import Artists from './components/Artists';
 import ArtistDetail from './components/ArtistDetail';
 import Tracks from './components/Tracks';
 import Habits from './components/Habits';
-import Comparison from './components/Comparison';
 import RawData from './components/RawData';
 import UploadPage from './components/UploadPage';
 import TrackDetail from './components/TrackDetail';
@@ -28,7 +27,6 @@ const AppContent = () => {
           <Route path="track/:artist/:name" element={<TrackDetail />} />
           <Route path="tracks" element={<Tracks />} />
           <Route path="habits" element={<Habits />} />
-          <Route path="comparison" element={<Comparison />} />
           <Route path="raw" element={<RawData />} />
         </Route>
       </Routes>
