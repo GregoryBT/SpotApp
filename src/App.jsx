@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { HashRouter, Routes, Route } from 'react-router-dom';
 import { DataProvider, useData } from './context/DataContext';
 import Layout from './components/Layout';
 import Dashboard from './components/Dashboard';
@@ -18,7 +18,7 @@ const AppContent = () => {
   }
 
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<Dashboard />} />
@@ -30,7 +30,7 @@ const AppContent = () => {
           <Route path="raw" element={<RawData />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 };
 
