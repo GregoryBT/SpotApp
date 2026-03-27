@@ -1,11 +1,21 @@
-import { useRef } from 'react';
+import { useRef, useLayoutEffect } from 'react';
 import { useData } from '../context/DataContext';
 import { UploadCloud, Music, FileJson } from 'lucide-react';
-import { motion } from 'framer-motion';
+import gsap from 'gsap';
 
 export default function UploadPage() {
   const { loadFiles, isLoading } = useData();
   const fileInputRef = useRef(null);
+  const containerRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (containerRef.current) {
+      gsap.fromTo(containerRef.current, 
+        { opacity: 0, y: 30 }, 
+        { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }
+      );
+    }
+  }, []);
 
   const onFileChange = (e) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -17,12 +27,7 @@ export default function UploadPage() {
     <div className="min-h-screen bg-[#121212] flex flex-col items-center justify-center p-6 text-white text-center font-sans overflow-hidden relative">
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#1DB954] blur-[150px] opacity-10 pointer-events-none rounded-full"></div>
 
-      <motion.div 
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="max-w-2xl z-10"
-      >
+      <div ref={containerRef} className="max-w-2xl z-10 w-full">
         <div className="w-20 h-20 bg-[#1DB954] rounded-full flex items-center justify-center mx-auto mb-8 shadow-2xl shadow-[#1DB954]/20">
           <Music size={40} className="text-black ml-1" />
         </div>
@@ -66,7 +71,7 @@ export default function UploadPage() {
             </div>
           )}
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }
