@@ -11,9 +11,14 @@ export default function Tracks() {
   
   const [sortConfig, setSortConfig] = useState({ key: 'totalMs', direction: 'desc' });
   const [search, setSearch] = useState('');
+  const [activeStreakMsg, setActiveStreakMsg] = useState(null);
+  const [popoverPos, setPopoverPos] = useState({ top: 0, left: 0 });
 
   const trackStats = useMemo(() => {
     const stats = {};
+    let lastTrackKey = null;
+    let currentStreak = 0;
+    let currentStreakStart = null;
     
     filteredData.filter(i => i.mediaType === 'Music').forEach(item => {
       const track = item.master_metadata_track_name || 'Inconnu';
@@ -30,12 +35,29 @@ export default function Tracks() {
           totalMs: 0,
           plays: 0,
           skips: 0,
+          maxStreak: 0,
+          streakStart: null,
+          streakEnd: null,
           firstPlay: item.parsed_date,
           lastPlay: item.parsed_date,
         };
       }
-      
+
+      if (lastTrackKey === key) {
+        currentStreak++;
+      } else {
+        currentStreak = 1;
+        currentStreakStart = item.parsed_date;
+      }
+      lastTrackKey = key;
+
       const s = stats[key];
+      if (currentStreak > s.maxStreak) {
+        s.maxStreak = currentStreak;
+        s.streakStart = currentStreakStart;
+        s.streakEnd = item.parsed_date;
+      }
+      
       s.totalMs += item.ms_played;
       s.plays += 1;
       if (item.skipped) s.skips += 1;
@@ -119,6 +141,7 @@ export default function Tracks() {
               <Th label="Album" sortKey="album" />
               <Th label="Temps total" sortKey="totalMs" />
               <Th label="Nb lectures" sortKey="plays" />
+              <Th label="Max d'affilée" sortKey="maxStreak" />
               <Th label="% Skip" sortKey="skipPercent" />
               <Th label="Première / Dernière écoute" sortKey="firstPlay" />
             </tr>
@@ -138,6 +161,44 @@ export default function Tracks() {
                 <td className="py-3 px-4 text-[#B3B3B3] truncate max-w-[150px]" title={track.album}>{track.album}</td>
                 <td className="py-3 px-4 text-[#1DB954] font-medium">{msToHoursMinutes(track.totalMs)}</td>
                 <td className="py-3 px-4">{track.plays.toLocaleString()}</td>
+                <td className="py-3 px-4">
+                  {track.maxStreak > 1 ? (
+                    <>
+                      <span 
+                        className="bg-[#282828] cursor-pointer px-2 py-1 rounded text-xs hover:bg-[#3E3E3E] hover:text-[#1DB954] transition-all border border-transparent hover:border-[#1DB954]/50"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (activeStreakMsg === track.key) {
+                            setActiveStreakMsg(null);
+                          } else {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            setPopoverPos({ top: rect.bottom + 8, left: rect.left + rect.width / 2 });
+                            setActiveStreakMsg(track.key);
+                            setTimeout(() => setActiveStreakMsg(null), 4000);
+                          }
+                        }}
+                      >
+                        {track.maxStreak}x
+                      </span>
+                      {activeStreakMsg === track.key && (
+                        <div 
+                          className="fixed bg-[#121212] border border-[#282828] text-white p-3 rounded-lg shadow-xl z-[9999] text-xs w-48 pointer-events-none transition-all outline outline-1 outline-[#3E3E3E]"
+                          style={{
+                            top: popoverPos.top,
+                            left: popoverPos.left,
+                            transform: 'translateX(-50%)'
+                          }}
+                        >
+                          <p className="font-bold text-[#1DB954] mb-1">Détails du record</p>
+                          <p className="text-[#B3B3B3]">Du {format(track.streakStart, 'dd/MM HH:mm')}<br/>au {format(track.streakEnd, 'dd/MM HH:mm')}</p>
+                          <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-[#121212] border-t border-l border-[#282828] rotate-45 outline outline-1 outline-[#3E3E3E]" style={{clipPath: 'polygon(0 0, 100% 0, 0 100%)'}}></div>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <span className="text-[#B3B3B3]">-</span>
+                  )}
+                </td>
                 <td className="py-3 px-4">{track.skipPercent.toFixed(1)}%</td>
                 <td className="py-3 px-4 text-[#B3B3B3] text-xs min-w-[120px]">
                   {format(track.firstPlay, 'dd/MM/yyyy')} <br/> 
