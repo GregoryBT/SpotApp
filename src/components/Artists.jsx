@@ -15,7 +15,7 @@ export default function Artists() {
   const artistStats = useMemo(() => {
     const stats = {};
     
-    filteredData.forEach(item => {
+    filteredData.filter(i => i.mediaType === 'Music').forEach(item => {
       const artist = item.master_metadata_album_artist_name || 'Inconnu';
       if (!stats[artist]) {
         stats[artist] = {

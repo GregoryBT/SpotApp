@@ -15,7 +15,7 @@ export default function Tracks() {
   const trackStats = useMemo(() => {
     const stats = {};
     
-    filteredData.forEach(item => {
+    filteredData.filter(i => i.mediaType === 'Music').forEach(item => {
       const track = item.master_metadata_track_name || 'Inconnu';
       const artist = item.master_metadata_album_artist_name || 'Inconnu';
       const album = item.master_metadata_album_album_name || 'Inconnu';

@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, Music, Activity, ArrowLeftRight, Database, LogOut } from 'lucide-react';
+import { LayoutDashboard, Users, Music, Activity, Mic, Database, LogOut } from 'lucide-react';
 import clsx from 'clsx';
 import { useData } from '../context/DataContext';
 
@@ -7,6 +7,7 @@ const navItems = [
   { name: 'Dashboard', path: '/', icon: LayoutDashboard },
   { name: 'Artistes', path: '/artists', icon: Users },
   { name: 'Titres', path: '/tracks', icon: Music },
+  { name: 'Podcasts', path: '/podcasts', icon: Mic },
   { name: 'Habitudes', path: '/habits', icon: Activity },
   { name: 'Données brutes', path: '/raw', icon: Database },
 ];

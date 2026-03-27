@@ -37,16 +37,24 @@ export const DataProvider = ({ children }) => {
         }
       }
 
-      const mergedData = allData.map(item => ({
-        ...item,
-        master_metadata_track_name: item.master_metadata_track_name || item.trackName || 'Inconnu',
-        master_metadata_album_artist_name: item.master_metadata_album_artist_name || item.artistName || 'Inconnu',
-        master_metadata_album_album_name: item.master_metadata_album_album_name || 'Inconnu',
-        parsed_date: new Date(item.ts || item.endTime),
-        ms_played: item.ms_played || item.msPlayed || 0,
-        platform: item.platform || 'Inconnu',
-        conn_country: item.conn_country || 'XX',
-      }));
+      const mergedData = allData.map(item => {
+        const trackName = item.master_metadata_track_name || item.episode_name || item.audiobook_chapter_title || item.trackName || 'Inconnu';
+        const artistName = item.master_metadata_album_artist_name || item.episode_show_name || item.audiobook_title || item.artistName || 'Inconnu';
+        const albumName = item.master_metadata_album_album_name || item.episode_show_name || item.audiobook_title || 'Inconnu';
+        const mediaType = item.episode_name ? 'Podcast' : (item.audiobook_chapter_title ? 'Audiobook' : 'Music');
+
+        return {
+          mediaType,
+          ...item,
+          master_metadata_track_name: trackName,
+          master_metadata_album_artist_name: artistName,
+          master_metadata_album_album_name: albumName,
+          parsed_date: new Date(item.ts || item.endTime),
+          ms_played: item.ms_played || item.msPlayed || 0,
+          platform: item.platform || 'Inconnu',
+          conn_country: item.conn_country || 'XX',
+        };
+      });
       
       mergedData.sort((a, b) => a.parsed_date - b.parsed_date);
       setRawData(mergedData);
@@ -68,6 +76,7 @@ export const DataProvider = ({ children }) => {
     const platforms = new Set();
     const countries = new Set();
     const yearsSet = new Set();
+    const typesSet = new Set();
     let minDate = rawData[0].parsed_date;
     let maxDate = rawData[0].parsed_date;
 
@@ -75,11 +84,13 @@ export const DataProvider = ({ children }) => {
       if (item.platform) platforms.add(item.platform);
       if (item.conn_country) countries.add(item.conn_country);
       if (item.parsed_date) yearsSet.add(item.parsed_date.getFullYear().toString());
+      if (item.mediaType) typesSet.add(item.mediaType);
       if (item.parsed_date < minDate) minDate = item.parsed_date;
       if (item.parsed_date > maxDate) maxDate = item.parsed_date;
     });
 
     return {
+      types: Array.from(typesSet),
       platforms: ['All', ...Array.from(platforms).sort()],
       countries: ['All', ...Array.from(countries).sort()],
       years: ['All', ...Array.from(yearsSet).sort().reverse()],
