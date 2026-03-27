@@ -18,9 +18,7 @@ export default function Sidebar() {
   return (
     <div className="w-64 bg-[#000000] h-screen fixed top-0 left-0 flex flex-col p-6 text-white overflow-y-auto">
       <div className="flex items-center gap-3 mb-10">
-        <div className="w-8 h-8 rounded-full bg-[#1DB954] flex items-center justify-center">
-          <Music size={18} className="text-black" />
-        </div>
+        <img src="/favicon.svg" alt="SpotApp Logo" className="w-9 h-9" />
         <h1 className="text-xl font-bold tracking-tight">SpotApp</h1>
       </div>
       <nav className="flex-1 space-y-2">
