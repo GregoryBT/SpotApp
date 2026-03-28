@@ -12,14 +12,31 @@ import UploadPage from './components/UploadPage';
 import TrackDetail from './components/TrackDetail';
 
 const AppContent = () => {
-  const { rawData } = useData();
+  const { rawData, isDBLoading, isLoading } = useData();
+
+  if (isDBLoading) {
+    return (
+      <div className="min-h-screen bg-[#121212] flex flex-col items-center justify-center text-white">
+        <div className="w-12 h-12 border-4 border-[#1DB954]/30 border-t-[#1DB954] rounded-full animate-spin mb-4"></div>
+        <p className="text-xl font-bold">Chargement de la base de données...</p>
+      </div>
+    );
+  }
 
   if (!rawData || rawData.length === 0) {
     return <UploadPage />;
   }
 
   return (
-    <HashRouter>
+    <>
+      {isLoading && (
+        <div className="z-[99999] fixed inset-0 bg-[#000000]/80 backdrop-blur-sm flex flex-col items-center justify-center text-white">
+          <div className="w-16 h-16 border-4 border-[#1DB954]/30 border-t-[#1DB954] rounded-full animate-spin mb-6"></div>
+          <p className="text-2xl font-bold tracking-tight">Analyse et fusion des historiques...</p>
+          <p className="text-[#B3B3B3] mt-2">Dédoublonnage des données encours...</p>
+        </div>
+      )}
+      <HashRouter>
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<Dashboard />} />
@@ -32,7 +49,8 @@ const AppContent = () => {
           <Route path="raw" element={<RawData />} />
         </Route>
       </Routes>
-    </HashRouter>
+      </HashRouter>
+    </>
   );
 };
 
