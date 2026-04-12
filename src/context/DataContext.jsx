@@ -183,6 +183,218 @@ export const DataProvider = ({ children }) => {
     }
   };
 
+  // Parse les fichiers CSV d'Apple Music et les normalise au format interne
+  const loadAppleMusicFiles = async (files) => {
+    const datasetName = await requestPrompt(
+      "Entrez un nom pour ce jeu de données Apple Music :",
+      `Apple Music ${new Date().toLocaleDateString()}`
+    );
+    if (!datasetName) return;
+
+    setIsLoading(true);
+    let allData = [];
+
+    // Helper : parse un CSV en tableau d'objets (RFC 4180 – gère les guillemets doublés)
+    const parseCSV = (text) => {
+      // Split en tokens en respectant les guillemets RFC 4180
+      const tokenize = (line) => {
+        const cols = [];
+        let cur = '';
+        let inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          if (line[i] === '"') {
+            if (inQ && line[i + 1] === '"') { cur += '"'; i++; } // guillemet échappé
+            else { inQ = !inQ; }
+          } else if (line[i] === ',' && !inQ) {
+            cols.push(cur);
+            cur = '';
+          } else {
+            cur += line[i];
+          }
+        }
+        cols.push(cur);
+        return cols;
+      };
+
+      const lines = text.split('\n').filter(l => l.trim());
+      if (lines.length < 2) return [];
+      const headers = tokenize(lines[0]).map(h => h.replace(/^"|"$/g, '').trim());
+      return lines.slice(1).map(line => {
+        const cols = tokenize(line);
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = (cols[i] || '').replace(/^"|"$/g, '').trim(); });
+        return obj;
+      });
+    };
+
+    try {
+      // 1. Lire les fichiers additionnels (ex: Apple Music Library Tracks.json) 
+      // pour construire un dictionnaire Titre -> Artiste (car le CSV n'a pas l'artiste)
+      // Ou pour l'utiliser comme source de données exclusive si le CSV n'est pas là.
+      const artistMapping = new Map();
+      const albumMapping = new Map();
+      const libraryTracks = [];
+      
+      for (const file of files) {
+        if (file.name.toLowerCase().endsWith('.json')) {
+          try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            if (Array.isArray(parsed)) {
+              parsed.forEach(track => {
+                if (track['Title'] && track['Artist']) {
+                  const key = track['Title'].toLowerCase().trim();
+                  artistMapping.set(key, track['Artist']);
+                  if (track['Album']) {
+                    albumMapping.set(key, track['Album']);
+                  }
+                  libraryTracks.push(track);
+                }
+              });
+            }
+          } catch (e) {
+            console.warn('Erreur lecture json (optionnel) :', e);
+          }
+        }
+      }
+
+      // 2. Parser le fichier historique principal (le CSV)
+      for (const file of files) {
+        if (!file.name.toLowerCase().endsWith('.csv')) continue;
+        const text = await file.text();
+        const rows = parseCSV(text);
+        if (!rows.length) continue;
+
+        for (const row of rows) {
+          // -------------------------------------------------------
+          // FILTRAGE : on ne garde que les événements PLAY_END
+          // (chaque écoute génère PLAY_START + LYRIC_DISPLAY + PLAY_END)
+          // -------------------------------------------------------
+          const eventType = row['Event Type'] || '';
+          if (eventType && eventType !== 'PLAY_END') continue;
+
+          const trackName =
+            row['Song Name'] || row['Track Name'] || row['Title'] || 'Inconnu';
+
+          // ⚠️ Le CSV Apple Music Play Activity ne contient PAS de colonne artiste.
+          // C'est une limitation du format d'export d'Apple. 
+          // Mais si l'utilisateur a aussi mis son "Library Tracks.json", on le retrouve !
+          let artistName = 'Inconnu (Apple Music)';
+          let albumName = row['Album Name'] || row['Container Album Name'] || row['Album'] || '';
+          
+          const trackKey = trackName.toLowerCase().trim();
+          if (artistMapping.has(trackKey)) {
+            artistName = artistMapping.get(trackKey);
+            // S'il nous manquait aussi l'album...
+            if (!albumName && albumMapping.has(trackKey)) {
+              albumName = albumMapping.get(trackKey);
+            }
+          }
+
+          // Type de contenu
+          const itemType = row['Item Type'] || '';
+          const containerType = row['Container Type'] || '';
+          // STREAM = radio / contenu streamé non-acheté
+          const mediaType = itemType === 'STREAM' ? 'Radio' : 'Music';
+
+          // Date de fin de lecture (Event End Timestamp est la plus fiable)
+          const rawDate =
+            row['Event End Timestamp'] || row['Event Timestamp'] ||
+            row['Event Start Timestamp'] || row['Event Received Timestamp'] || null;
+          if (!rawDate) continue;
+          const parsedDate = new Date(rawDate);
+          if (isNaN(parsedDate.getTime())) continue;
+
+          // Durée réellement jouée en ms
+          const playDurationMs = parseInt(row['Play Duration Milliseconds'] || '0', 10);
+          // On ignore si la durée est nulle ou négative
+          if (playDurationMs <= 0) continue;
+
+          allData.push({
+            mediaType,
+            source: 'apple_music',
+            master_metadata_track_name: trackName,
+            master_metadata_album_artist_name: artistName,
+            master_metadata_album_album_name: albumName || 'Inconnu',
+            parsed_date: parsedDate,
+            ms_played: playDurationMs,
+            platform: 'Apple Music',
+            conn_country: row['ISO Country'] || row['Store Front Name'] || 'XX',
+            ts: parsedDate.toISOString(),
+            spotify_track_uri: null,
+            reason_start: null,
+            reason_end: row['End Reason Type'] || null,
+            skipped: row['End Reason Type'] === 'TRACK_SKIPPED_FORWARDS',
+          });
+        }
+      }
+
+      if (allData.length === 0) {
+        // Fallback: si l'utilisateur n'a mis que son fichier "Library Tracks.json"
+        if (libraryTracks.length > 0) {
+          libraryTracks.forEach(track => {
+            const plays = parseInt(track['Track Play Count'] || '0', 10);
+            if (plays <= 0) return;
+            
+            const rawDate = track['Last Played Date'] || track['Date Added To Library'];
+            if (!rawDate) return;
+            const parsedDate = new Date(rawDate);
+            if (isNaN(parsedDate.getTime())) return;
+
+            const durationMs = parseInt(track['Track Duration'] || '0', 10);
+
+            allData.push({
+              mediaType: 'Music',
+              source: 'apple_music',
+              master_metadata_track_name: track['Title'] || 'Inconnu',
+              master_metadata_album_artist_name: track['Artist'] || 'Inconnu',
+              master_metadata_album_album_name: track['Album'] || 'Inconnu',
+              parsed_date: parsedDate,
+              ms_played: durationMs * plays,
+              platform: 'Apple Music (Library)',
+              conn_country: 'XX',
+              ts: parsedDate.toISOString(),
+              spotify_track_uri: track['Apple Music Track Identifier'] ? `applemusic:track:${track['Apple Music Track Identifier']}` : null,
+              reason_start: null,
+              reason_end: null,
+              skipped: false,
+            });
+          });
+        }
+        
+        if (allData.length === 0) {
+          setIsLoading(false);
+          await requestAlert(
+            "Aucun fichier Apple Music valide trouvé. Importez votre fichier Play Activity.csv ou Library Tracks.json."
+          );
+          return;
+        }
+      }
+
+      // Dédoublonnage
+      const uniqueMap = new Map();
+      allData.forEach(item => {
+        const key = `${item.parsed_date.getTime()}-${item.ms_played}-${item.master_metadata_track_name}`;
+        if (!uniqueMap.has(key)) uniqueMap.set(key, item);
+      });
+      const finalData = Array.from(uniqueMap.values()).sort((a, b) => a.parsed_date - b.parsed_date);
+
+      const id = Date.now().toString();
+      const newDatasets = [...datasets, { id, name: datasetName, source: 'apple_music' }];
+      setDatasets(newDatasets);
+      setActiveDatasetId(id);
+      setRawData(finalData);
+      await set('spotify_datasets', newDatasets);
+      await set(`spotify_data_${id}`, finalData);
+      localStorage.setItem('spotapp_active_id', id);
+    } catch (err) {
+      console.error('Erreur Apple Music :', err);
+      await requestAlert('Erreur lors de la lecture des fichiers Apple Music.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const switchDataset = async (id) => {
     setIsLoading(true);
     try {
@@ -262,6 +474,7 @@ export const DataProvider = ({ children }) => {
     setFilters,
     filterOptions,
     loadFiles,
+    loadAppleMusicFiles,
     isLoading,
     isDBLoading,
     datasets,
