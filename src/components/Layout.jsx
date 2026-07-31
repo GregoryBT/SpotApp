@@ -14,6 +14,7 @@ export default function Layout() {
     
     if (path.startsWith('/artists')) title = 'SpotApp - Artistes';
     else if (path.startsWith('/tracks')) title = 'SpotApp - Titres';
+    else if (path.startsWith('/comparison')) title = 'SpotApp - Comparaison';
     else if (path.startsWith('/podcasts')) title = 'SpotApp - Podcasts';
     else if (path.startsWith('/habits')) title = 'SpotApp - Habitudes';
     else if (path.startsWith('/raw')) title = 'SpotApp - Données brutes';

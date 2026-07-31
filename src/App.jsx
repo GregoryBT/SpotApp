@@ -10,6 +10,7 @@ import Habits from './components/Habits';
 import RawData from './components/RawData';
 import UploadPage from './components/UploadPage';
 import TrackDetail from './components/TrackDetail';
+import ListeningComparison from './components/ListeningComparison';
 
 const AppContent = () => {
   const { rawData, isDBLoading, isLoading } = useData();
@@ -44,6 +45,7 @@ const AppContent = () => {
           <Route path="artist/:name" element={<ArtistDetail />} />
           <Route path="track/:artist/:name" element={<TrackDetail />} />
           <Route path="tracks" element={<Tracks />} />
+          <Route path="comparison" element={<ListeningComparison />} />
           <Route path="podcasts" element={<Podcasts />} />
           <Route path="habits" element={<Habits />} />
           <Route path="raw" element={<RawData />} />
