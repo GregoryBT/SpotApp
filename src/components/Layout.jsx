@@ -15,6 +15,7 @@ export default function Layout() {
     if (path.startsWith('/artists')) title = 'SpotApp - Artistes';
     else if (path.startsWith('/tracks')) title = 'SpotApp - Titres';
     else if (path.startsWith('/comparison')) title = 'SpotApp - Comparaison';
+    else if (path.startsWith('/evolution')) title = 'SpotApp - Comparaison mensuelle';
     else if (path.startsWith('/podcasts')) title = 'SpotApp - Podcasts';
     else if (path.startsWith('/habits')) title = 'SpotApp - Habitudes';
     else if (path.startsWith('/raw')) title = 'SpotApp - Données brutes';
@@ -43,7 +44,7 @@ export default function Layout() {
     <div className="flex min-h-screen bg-[#121212] text-white font-sans overflow-x-hidden">
       <Sidebar />
       <div className="ml-64 flex-1 p-8 pb-20 w-full max-w-[1400px] mx-auto">
-        <GlobalFilters />
+        <GlobalFilters hideYear={location.pathname.startsWith('/evolution')} />
         
         <main ref={mainRef} className="w-full">
           <Outlet />

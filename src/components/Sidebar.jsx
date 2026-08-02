@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { createPortal } from 'react-dom';
-import { LayoutDashboard, Users, Music, Activity, Mic, Database, Plus, FolderOpen, X, Trash2, ChartNoAxesColumnIncreasing } from 'lucide-react';
+import { LayoutDashboard, Users, Music, Activity, Mic, Database, Plus, FolderOpen, X, Trash2, ChartNoAxesColumnIncreasing, CalendarRange } from 'lucide-react';
 import clsx from 'clsx';
 import { useData } from '../context/DataContext';
 
@@ -10,6 +10,7 @@ const navItems = [
   { name: 'Artistes', path: '/artists', icon: Users },
   { name: 'Titres', path: '/tracks', icon: Music },
   { name: 'Comparaison', path: '/comparison', icon: ChartNoAxesColumnIncreasing },
+  { name: 'Comparer les mois', path: '/evolution', icon: CalendarRange },
   { name: 'Podcasts', path: '/podcasts', icon: Mic },
   { name: 'Habitudes', path: '/habits', icon: Activity },
   { name: 'Données brutes', path: '/raw', icon: Database },
