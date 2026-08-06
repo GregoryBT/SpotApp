@@ -48,17 +48,17 @@ function EvolutionBadge({ before, after }) {
   );
 }
 
-function StatCard({ label, before, after, formatter = (value) => value.toLocaleString('fr-FR') }) {
+function StatCard({ label, before, after, beforeLabel, afterLabel, formatter = (value) => value.toLocaleString('fr-FR') }) {
   return (
     <div className="rounded-xl border border-[#282828] bg-[#181818] p-5">
       <p className="text-sm font-medium text-[#B3B3B3]">{label}</p>
       <div className="mt-3 flex items-end justify-between gap-3">
         <div>
-          <p className="text-xs text-[#727272]">Avant</p>
+          <p className="text-xs capitalize text-[#727272]">{beforeLabel}</p>
           <p className="text-lg font-semibold text-[#B3B3B3]">{formatter(before)}</p>
         </div>
         <div className="text-right">
-          <p className="text-xs text-[#727272]">Après</p>
+          <p className="text-xs capitalize text-[#727272]">{afterLabel}</p>
           <p className="text-2xl font-bold text-white">{formatter(after)}</p>
         </div>
       </div>
@@ -228,16 +228,18 @@ export default function DateEvolution() {
   }, [comparison, searchQuery]);
 
   const selectClassName = 'mt-2 w-full cursor-pointer rounded-lg border border-[#3E3E3E] bg-[#121212] px-4 py-3 text-white outline-none focus:border-[#1DB954]';
+  const beforeLabel = comparison ? formatMonth(comparison.beforeBounds.start) : '';
+  const afterLabel = comparison ? formatMonth(comparison.afterBounds.start) : '';
 
   return (
     <div className="space-y-6">
       <div>
         <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#1DB954]"><CalendarRange size={18} /> Évolution mensuelle</div>
-        <h2 className="text-3xl font-bold tracking-tight">Comparer deux mois</h2>
+        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Comparer deux mois</h2>
         <p className="mt-2 max-w-3xl text-[#B3B3B3]">Compare tes écoutes sur deux mois calendaires complets et découvre les morceaux qui progressent ou reculent.</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#282828] bg-[#181818] p-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#282828] bg-[#181818] p-4 sm:p-5 md:grid-cols-2">
         <label className="text-sm font-semibold">Premier mois
           <select className={selectClassName} value={beforeDate} onChange={(event) => setBeforeDate(event.target.value)}>
             {availableMonths.map((month) => <option key={month.value} value={month.value}>{month.label}</option>)}
@@ -256,17 +258,17 @@ export default function DateEvolution() {
             {formatMonth(comparison.beforeBounds.start)} comparé à {formatMonth(comparison.afterBounds.start)}
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Temps d’écoute" before={comparison.before.totalMs} after={comparison.after.totalMs} formatter={msToHoursMinutes} />
-            <StatCard label="Écoutes" before={comparison.before.plays} after={comparison.after.plays} />
-            <StatCard label="Artistes différents" before={comparison.before.artists} after={comparison.after.artists} />
-            <StatCard label="Titres différents" before={comparison.before.tracks} after={comparison.after.tracks} />
+            <StatCard label="Temps d’écoute" before={comparison.before.totalMs} after={comparison.after.totalMs} beforeLabel={beforeLabel} afterLabel={afterLabel} formatter={msToHoursMinutes} />
+            <StatCard label="Écoutes" before={comparison.before.plays} after={comparison.after.plays} beforeLabel={beforeLabel} afterLabel={afterLabel} />
+            <StatCard label="Artistes différents" before={comparison.before.artists} after={comparison.after.artists} beforeLabel={beforeLabel} afterLabel={afterLabel} />
+            <StatCard label="Titres différents" before={comparison.before.tracks} after={comparison.after.tracks} beforeLabel={beforeLabel} afterLabel={afterLabel} />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Jours avec écoute" before={comparison.before.activeDays} after={comparison.after.activeDays} />
-            <StatCard label="Moyenne par jour actif" before={comparison.before.averageActiveDayMs} after={comparison.after.averageActiveDayMs} formatter={msToHoursMinutes} />
-            <StatCard label="Taux de skip" before={comparison.before.skipRate} after={comparison.after.skipRate} formatter={formatPercent} />
-            <StatCard label="Écoutes en aléatoire" before={comparison.before.shuffleRate} after={comparison.after.shuffleRate} formatter={formatPercent} />
+            <StatCard label="Jours avec écoute" before={comparison.before.activeDays} after={comparison.after.activeDays} beforeLabel={beforeLabel} afterLabel={afterLabel} />
+            <StatCard label="Moyenne par jour actif" before={comparison.before.averageActiveDayMs} after={comparison.after.averageActiveDayMs} beforeLabel={beforeLabel} afterLabel={afterLabel} formatter={msToHoursMinutes} />
+            <StatCard label="Taux de skip" before={comparison.before.skipRate} after={comparison.after.skipRate} beforeLabel={beforeLabel} afterLabel={afterLabel} formatter={formatPercent} />
+            <StatCard label="Écoutes en aléatoire" before={comparison.before.shuffleRate} after={comparison.after.shuffleRate} beforeLabel={beforeLabel} afterLabel={afterLabel} formatter={formatPercent} />
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

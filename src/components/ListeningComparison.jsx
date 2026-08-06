@@ -259,7 +259,7 @@ export default function ListeningComparison() {
           <Headphones size={17} />
           Intensité d’écoute
         </div>
-        <h2 className="text-3xl font-bold tracking-tight">Comparaison de vos écoutes</h2>
+        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Comparaison de vos écoutes</h2>
         <p className="mt-2 max-w-3xl text-[#B3B3B3]">
           Découvrez comment vos titres se répartissent selon le nombre de fois où vous les avez
           écoutés sur la période sélectionnée.
@@ -315,7 +315,7 @@ export default function ListeningComparison() {
         })}
       </div>
 
-      <section className="rounded-xl border border-[#282828] bg-[#181818] p-6">
+      <section className="rounded-xl border border-[#282828] bg-[#181818] p-4 sm:p-6">
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <h3 className="text-lg font-bold">
@@ -380,7 +380,7 @@ export default function ListeningComparison() {
       </section>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
-        <section className="rounded-xl border border-[#282828] bg-[#181818] p-6 xl:col-span-3">
+        <section className="rounded-xl border border-[#282828] bg-[#181818] p-4 sm:p-6 xl:col-span-3">
           <div className="mb-6">
             <h3 className="text-lg font-bold">Titres et écoutes par catégorie</h3>
             <p className="mt-1 text-sm text-[#B3B3B3]">
@@ -421,7 +421,7 @@ export default function ListeningComparison() {
           </div>
         </section>
 
-        <section className="rounded-xl border border-[#282828] bg-[#181818] p-6 xl:col-span-2">
+        <section className="rounded-xl border border-[#282828] bg-[#181818] p-4 sm:p-6 xl:col-span-2">
           <h3 className="text-lg font-bold">Répartition globale</h3>
           <p className="mt-1 text-sm text-[#B3B3B3]">
             Sur {comparison.totalTracks.toLocaleString('fr-FR')} titres

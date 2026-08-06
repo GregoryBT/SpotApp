@@ -147,16 +147,16 @@ export default function TrackDetail() {
       </button>
 
       {/* Header */}
-      <div className="bg-[#181818] rounded-xl p-8 border border-[#282828] flex items-end gap-6 relative overflow-hidden">
+      <div className="relative flex items-end gap-6 overflow-hidden rounded-xl border border-[#282828] bg-[#181818] p-4 sm:p-6 lg:p-8">
         <div className="absolute top-0 right-0 w-64 h-64 bg-[#1DB954] rounded-full blur-[120px] opacity-10 -mr-10 -mt-20 pointer-events-none"></div>
         <div className="relative z-10 w-full">
-          <h1 className="text-4xl font-black mb-1 tracking-tighter max-w-3xl truncate flex items-center gap-3" title={decodedName}>
+          <h1 className="mb-1 flex max-w-3xl items-center gap-3 truncate text-2xl font-black tracking-tighter sm:text-3xl lg:text-4xl" title={decodedName}>
             <span className="text-[#1DB954] shrink-0">#{trackData.rank}</span>
             <span className="truncate">{decodedName}</span>
           </h1>
-          <h2 className="text-xl text-[#B3B3B3] font-medium mb-6">{decodedArtist} • {trackData.album}</h2>
+          <h2 className="mb-6 text-base font-medium text-[#B3B3B3] sm:text-xl">{decodedArtist} • {trackData.album}</h2>
           
-          <div className="flex flex-wrap gap-8">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-6 sm:flex sm:flex-wrap sm:gap-8">
             <div>
               <p className="text-[#B3B3B3] text-sm font-medium">Temps Total</p>
               <p className="text-2xl font-bold text-[#1DB954]">{msToHoursMinutes(trackData.totalMs)}</p>

@@ -72,15 +72,15 @@ export default function Habits() {
       <h2 className="text-2xl font-bold mb-4">Analyse des Habitudes</h2>
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-[#181818] rounded-xl p-6 border border-[#282828] text-center">
+        <div className="rounded-xl border border-[#282828] bg-[#181818] p-4 text-center sm:p-6">
           <h3 className="text-[#B3B3B3] text-sm font-medium mb-2">Heure de Pointe</h3>
           <div className="text-3xl font-bold text-white">{habits.peakHour}h00</div>
         </div>
-        <div className="bg-[#181818] rounded-xl p-6 border border-[#282828] text-center">
+        <div className="rounded-xl border border-[#282828] bg-[#181818] p-4 text-center sm:p-6">
           <h3 className="text-[#B3B3B3] text-sm font-medium mb-2">Jour le Plus Actif</h3>
           <div className="text-3xl font-bold text-white">{habits.peakDay}</div>
         </div>
-        <div className="bg-[#181818] rounded-xl p-6 border border-[#282828] text-center">
+        <div className="rounded-xl border border-[#282828] bg-[#181818] p-4 text-center sm:p-6">
           <h3 className="text-[#B3B3B3] text-sm font-medium mb-2">Plateforme Dominante</h3>
           <div className="text-3xl font-bold text-white truncate px-2">{habits.topPlatform}</div>
         </div>

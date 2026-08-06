@@ -5,7 +5,7 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, 
 import { startOfMonth, format, getDay, getHours } from 'date-fns';
 
 const StatCard = ({ title, value, subtitle }) => (
-  <div className="bg-[#181818] rounded-xl p-6 border border-[#282828] hover:border-[#1DB954] transition-colors">
+  <div className="rounded-xl border border-[#282828] bg-[#181818] p-4 transition-colors hover:border-[#1DB954] sm:p-6">
     <h3 className="text-[#B3B3B3] text-sm font-medium mb-2">{title}</h3>
     <div className="text-3xl font-bold text-white mb-1">{value}</div>
     {subtitle && <div className="text-xs text-[#1DB954]">{subtitle}</div>}
@@ -124,7 +124,7 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Top Artists Chart */}
-        <div className="bg-[#181818] rounded-xl p-6 border border-[#282828]">
+        <div className="rounded-xl border border-[#282828] bg-[#181818] p-4 sm:p-6">
           <h3 className="text-lg font-bold mb-4">Top 5 Artistes</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -139,7 +139,7 @@ export default function Dashboard() {
         </div>
 
         {/* Top Tracks Chart */}
-        <div className="bg-[#181818] rounded-xl p-6 border border-[#282828]">
+        <div className="rounded-xl border border-[#282828] bg-[#181818] p-4 sm:p-6">
           <h3 className="text-lg font-bold mb-4">Top 5 Titres</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -155,7 +155,7 @@ export default function Dashboard() {
       </div>
 
       {/* Monthly Curve */}
-      <div className="bg-[#181818] rounded-xl p-6 border border-[#282828]">
+      <div className="rounded-xl border border-[#282828] bg-[#181818] p-4 sm:p-6">
         <h3 className="text-lg font-bold mb-4">Évolution Mensuelle</h3>
         <div className="h-72">
           <ResponsiveContainer width="100%" height="100%">
@@ -176,7 +176,7 @@ export default function Dashboard() {
       </div>
 
       {/* Heatmap */}
-      <div className="bg-[#181818] rounded-xl p-6 border border-[#282828]">
+      <div className="rounded-xl border border-[#282828] bg-[#181818] p-4 sm:p-6">
         <h3 className="text-lg font-bold mb-4">Activité par Jour et Heure</h3>
         {/* Placeholder for actual heatmap visual */}
         <div className="overflow-x-auto pb-4">

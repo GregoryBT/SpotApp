@@ -4,11 +4,11 @@ export default function GlobalFilters({ hideYear = false }) {
   const { filters, setFilters, filterOptions } = useData();
 
   return (
-    <div className="bg-[#181818] rounded-xl p-5 mb-6 flex flex-wrap items-center gap-8 text-sm text-[#B3B3B3] shadow-md border border-[#282828]">
-      {!hideYear && <div className="flex items-center gap-3">
+    <div className="mb-6 grid grid-cols-1 gap-4 rounded-xl border border-[#282828] bg-[#181818] p-4 text-sm text-[#B3B3B3] shadow-md sm:grid-cols-2 sm:p-5 xl:flex xl:flex-wrap xl:items-center xl:gap-8">
+      {!hideYear && <div className="flex items-center justify-between gap-3 sm:justify-start">
         <label className="font-semibold text-white">Année :</label>
         <select 
-          className="bg-[#282828] text-white rounded-md px-3 py-1.5 outline-none focus:ring-1 focus:ring-[#1DB954] cursor-pointer"
+          className="min-w-0 flex-1 cursor-pointer rounded-md bg-[#282828] px-3 py-2 text-white outline-none focus:ring-1 focus:ring-[#1DB954] sm:flex-none"
           value={filters.year}
           onChange={(e) => setFilters({ ...filters, year: e.target.value })}
         >
@@ -16,10 +16,10 @@ export default function GlobalFilters({ hideYear = false }) {
         </select>
       </div>}
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-3 sm:justify-start">
         <label className="font-semibold text-white">Platforme :</label>
         <select 
-          className="bg-[#282828] text-white rounded-md px-3 py-1.5 outline-none focus:ring-1 focus:ring-[#1DB954] cursor-pointer"
+          className="min-w-0 flex-1 cursor-pointer rounded-md bg-[#282828] px-3 py-2 text-white outline-none focus:ring-1 focus:ring-[#1DB954] sm:max-w-56 sm:flex-none"
           value={filters.platform}
           onChange={(e) => setFilters({ ...filters, platform: e.target.value })}
         >
@@ -27,10 +27,10 @@ export default function GlobalFilters({ hideYear = false }) {
         </select>
       </div>
       
-      <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-3 sm:justify-start">
         <label className="font-semibold text-white">Pays :</label>
         <select 
-          className="bg-[#282828] text-white rounded-md px-3 py-1.5 outline-none focus:ring-1 focus:ring-[#1DB954] cursor-pointer"
+          className="min-w-0 flex-1 cursor-pointer rounded-md bg-[#282828] px-3 py-2 text-white outline-none focus:ring-1 focus:ring-[#1DB954] sm:flex-none"
           value={filters.country}
           onChange={(e) => setFilters({ ...filters, country: e.target.value })}
         >

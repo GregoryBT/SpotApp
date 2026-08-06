@@ -1,5 +1,6 @@
-import { useLayoutEffect, useEffect, useRef } from 'react';
+import { useLayoutEffect, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { Menu } from 'lucide-react';
 import Sidebar from './Sidebar';
 import GlobalFilters from './GlobalFilters';
 import gsap from 'gsap';
@@ -7,6 +8,21 @@ import gsap from 'gsap';
 export default function Layout() {
   const location = useLocation();
   const mainRef = useRef(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setIsMenuOpen(false);
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [isMenuOpen]);
 
   useEffect(() => {
     let title = 'SpotApp - Dashboard';
@@ -41,14 +57,23 @@ export default function Layout() {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen bg-[#121212] text-white font-sans overflow-x-hidden">
-      <Sidebar />
-      <div className="ml-64 flex-1 p-8 pb-20 w-full max-w-[1400px] mx-auto">
+    <div className="min-h-screen bg-[#121212] text-white font-sans overflow-x-hidden">
+      <Sidebar isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
+      <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-[#282828] bg-[#121212]/95 px-4 backdrop-blur lg:hidden">
+        <button type="button" onClick={() => setIsMenuOpen(true)} className="rounded-lg p-2 text-[#B3B3B3] hover:bg-[#282828] hover:text-white" aria-label="Ouvrir le menu">
+          <Menu size={24} />
+        </button>
+        <img src="/favicon.svg" alt="" className="h-8 w-8" />
+        <span className="font-bold">SpotApp</span>
+      </header>
+      <div className="w-full px-4 pb-16 pt-4 sm:px-6 lg:ml-64 lg:w-[calc(100%-16rem)] lg:px-8 lg:pb-20 lg:pt-8">
+        <div className="mx-auto w-full max-w-[1400px]">
         <GlobalFilters hideYear={location.pathname.startsWith('/evolution')} />
         
         <main ref={mainRef} className="w-full">
           <Outlet />
         </main>
+        </div>
       </div>
     </div>
   );

@@ -109,14 +109,14 @@ export default function ArtistDetail() {
       </button>
 
       {/* Header */}
-      <div className="bg-[#181818] rounded-xl p-8 border border-[#282828] flex items-end gap-6 relative overflow-hidden">
+      <div className="relative flex items-end gap-6 overflow-hidden rounded-xl border border-[#282828] bg-[#181818] p-4 sm:p-6 lg:p-8">
         <div className="absolute top-0 right-0 w-64 h-64 bg-[#1DB954] rounded-full blur-[120px] opacity-10 -mr-10 -mt-20 pointer-events-none"></div>
         <div className="relative z-10">
-          <h1 className="text-5xl font-black mb-6 tracking-tighter flex items-center gap-4">
+          <h1 className="mb-6 flex items-start gap-3 break-words text-2xl font-black tracking-tighter sm:text-4xl lg:text-5xl">
             <span className="text-[#1DB954]">#{artistData.rank}</span>
             {decodedName}
           </h1>
-          <div className="flex gap-8">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-6 sm:flex sm:flex-wrap sm:gap-8">
             <div>
               <p className="text-[#B3B3B3] text-sm font-medium">Temps Total</p>
               <p className="text-2xl font-bold text-[#1DB954]">{msToHoursMinutes(artistData.totalMs)}</p>

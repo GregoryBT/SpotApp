@@ -116,7 +116,7 @@ export default function Tracks() {
 
   return (
     <div className="bg-[#181818] rounded-xl border border-[#282828] overflow-hidden">
-      <div className="p-6 border-b border-[#282828] flex items-center justify-between">
+      <div className="flex flex-col gap-4 border-b border-[#282828] p-4 sm:p-6 md:flex-row md:items-center md:justify-between">
         <div>
           <h2 className="text-2xl font-bold">Classement Titres</h2>
           <p className="text-[#B3B3B3] text-sm mt-1">{trackStats.length} titres trouvés</p>
@@ -126,7 +126,7 @@ export default function Tracks() {
           <input 
             type="text" 
             placeholder="Rechercher titre ou artiste..." 
-            className="pl-10 pr-4 py-2 bg-[#282828] border border-[#3E3E3E] rounded-full text-white outline-none focus:border-[#1DB954] focus:ring-1 focus:ring-[#1DB954] w-64 text-sm transition-all"
+            className="w-full rounded-full border border-[#3E3E3E] bg-[#282828] py-2 pl-10 pr-4 text-sm text-white outline-none transition-all focus:border-[#1DB954] focus:ring-1 focus:ring-[#1DB954] md:w-64"
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
