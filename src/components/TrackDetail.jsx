@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import { msToHoursMinutes, formatMsToCompact } from '../utils/dataUtils';
@@ -176,14 +177,21 @@ export default function TrackDetail() {
                    className="text-2xl font-bold text-white bg-[#282828] px-3 rounded inline-block cursor-pointer hover:bg-[#3E3E3E] transition-all border border-transparent hover:border-[#1DB954]/50 hover:text-[#1DB954]"
                    onClick={(e) => {
                      const rect = e.currentTarget.getBoundingClientRect();
-                     setPopoverPos({ top: rect.bottom + 10, left: rect.left + rect.width / 2 });
+                     const tooltipHalfWidth = 128;
+                     setPopoverPos({
+                       top: rect.bottom + 10,
+                       left: Math.min(
+                         window.innerWidth - tooltipHalfWidth - 8,
+                         Math.max(tooltipHalfWidth + 8, rect.left + rect.width / 2),
+                       ),
+                     });
                      setShowStreakMsg(!showStreakMsg);
                      if (!showStreakMsg) setTimeout(() => setShowStreakMsg(false), 4000);
                    }}
                  >
                    {trackData.maxStreak}x
                  </p>
-                 {showStreakMsg && (
+                 {showStreakMsg && createPortal(
                     <div 
                       className="fixed bg-[#121212] border border-[#282828] text-white p-4 rounded-lg shadow-2xl z-[9999] text-sm w-64 pointer-events-none transition-all outline outline-1 outline-[#3E3E3E]"
                       style={{
@@ -196,7 +204,8 @@ export default function TrackDetail() {
                       <p className="text-[#B3B3B3]">Début : <span className="text-white">{format(trackData.streakStart, 'dd/MM/yyyy à HH:mm')}</span></p>
                       <p className="text-[#B3B3B3]">Fin : <span className="text-white">{format(trackData.streakEnd, 'dd/MM/yyyy à HH:mm')}</span></p>
                       <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-[#121212] border-t border-l border-[#282828] rotate-45 outline outline-1 outline-[#3E3E3E]" style={{clipPath: 'polygon(0 0, 100% 0, 0 100%)'}}></div>
-                    </div>
+                    </div>,
+                    document.body,
                  )}
                  </>
               ) : (

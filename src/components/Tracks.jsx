@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useData } from '../context/DataContext';
 import { msToHoursMinutes } from '../utils/dataUtils';
 import { format } from 'date-fns';
@@ -172,7 +173,14 @@ export default function Tracks() {
                             setActiveStreakMsg(null);
                           } else {
                             const rect = e.currentTarget.getBoundingClientRect();
-                            setPopoverPos({ top: rect.bottom + 8, left: rect.left + rect.width / 2 });
+                            const tooltipHalfWidth = 96;
+                            setPopoverPos({
+                              top: rect.bottom + 8,
+                              left: Math.min(
+                                window.innerWidth - tooltipHalfWidth - 8,
+                                Math.max(tooltipHalfWidth + 8, rect.left + rect.width / 2),
+                              ),
+                            });
                             setActiveStreakMsg(track.key);
                             setTimeout(() => setActiveStreakMsg(null), 4000);
                           }
@@ -180,7 +188,7 @@ export default function Tracks() {
                       >
                         {track.maxStreak}x
                       </span>
-                      {activeStreakMsg === track.key && (
+                      {activeStreakMsg === track.key && createPortal(
                         <div 
                           className="fixed bg-[#121212] border border-[#282828] text-white p-3 rounded-lg shadow-xl z-[9999] text-xs w-48 pointer-events-none transition-all outline outline-1 outline-[#3E3E3E]"
                           style={{
@@ -190,9 +198,10 @@ export default function Tracks() {
                           }}
                         >
                           <p className="font-bold text-[#1DB954] mb-1">Détails du record</p>
-                          <p className="text-[#B3B3B3]">Du {format(track.streakStart, 'dd/MM HH:mm')}<br/>au {format(track.streakEnd, 'dd/MM HH:mm')}</p>
+                          <p className="text-[#B3B3B3]">Du {format(track.streakStart, 'dd/MM/yyyy HH:mm')}<br/>au {format(track.streakEnd, 'dd/MM/yyyy HH:mm')}</p>
                           <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-[#121212] border-t border-l border-[#282828] rotate-45 outline outline-1 outline-[#3E3E3E]" style={{clipPath: 'polygon(0 0, 100% 0, 0 100%)'}}></div>
-                        </div>
+                        </div>,
+                        document.body,
                       )}
                     </>
                   ) : (

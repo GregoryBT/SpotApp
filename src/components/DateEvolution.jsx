@@ -128,11 +128,22 @@ function ChartTooltip({ active, payload, label }) {
 
 export default function DateEvolution() {
   const { rawData, filters, filterOptions } = useData();
-  const minDate = filterOptions.minDate;
   const maxDate = filterOptions.maxDate;
-  const defaultAfter = toInputMonth(maxDate);
-  const defaultBeforeDate = maxDate ? new Date(maxDate.getFullYear(), maxDate.getMonth() - 1, 1) : null;
-  const [beforeDate, setBeforeDate] = useState(toInputMonth(defaultBeforeDate));
+  const availableMonths = useMemo(() => {
+    const months = new Set();
+    rawData.forEach((item) => {
+      if (item.parsed_date instanceof Date && !Number.isNaN(item.parsed_date.getTime())) {
+        months.add(toInputMonth(item.parsed_date));
+      }
+    });
+    return Array.from(months).sort().map((value) => ({
+      value,
+      label: formatMonth(getMonthBounds(value).start),
+    }));
+  }, [rawData]);
+  const defaultAfter = availableMonths.at(-1)?.value || toInputMonth(maxDate);
+  const defaultBefore = availableMonths.at(-2)?.value || defaultAfter;
+  const [beforeDate, setBeforeDate] = useState(defaultBefore);
   const [afterDate, setAfterDate] = useState(defaultAfter);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -216,10 +227,7 @@ export default function DateEvolution() {
       .slice(0, 30);
   }, [comparison, searchQuery]);
 
-  const inputProps = {
-    type: 'month', min: toInputMonth(minDate), max: toInputMonth(maxDate),
-    className: 'mt-2 w-full rounded-lg border border-[#3E3E3E] bg-[#121212] px-4 py-3 text-white outline-none focus:border-[#1DB954]',
-  };
+  const selectClassName = 'mt-2 w-full cursor-pointer rounded-lg border border-[#3E3E3E] bg-[#121212] px-4 py-3 text-white outline-none focus:border-[#1DB954]';
 
   return (
     <div className="space-y-6">
@@ -230,8 +238,16 @@ export default function DateEvolution() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#282828] bg-[#181818] p-5 md:grid-cols-2">
-        <label className="text-sm font-semibold">Premier mois<input {...inputProps} value={beforeDate} onChange={(event) => setBeforeDate(event.target.value)} /></label>
-        <label className="text-sm font-semibold">Second mois<input {...inputProps} value={afterDate} onChange={(event) => setAfterDate(event.target.value)} /></label>
+        <label className="text-sm font-semibold">Premier mois
+          <select className={selectClassName} value={beforeDate} onChange={(event) => setBeforeDate(event.target.value)}>
+            {availableMonths.map((month) => <option key={month.value} value={month.value}>{month.label}</option>)}
+          </select>
+        </label>
+        <label className="text-sm font-semibold">Second mois
+          <select className={selectClassName} value={afterDate} onChange={(event) => setAfterDate(event.target.value)}>
+            {availableMonths.map((month) => <option key={month.value} value={month.value}>{month.label}</option>)}
+          </select>
+        </label>
       </div>
 
       {comparison && (
@@ -325,7 +341,7 @@ export default function DateEvolution() {
               searchResults.length ? (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[700px] text-left text-sm">
-                    <thead className="bg-[#121212] text-[#B3B3B3]"><tr><th className="px-5 py-3">Résultat</th><th className="px-5 py-3 text-right">Premier mois</th><th className="px-5 py-3 text-right">Second mois</th><th className="px-5 py-3 text-right">Évolution</th></tr></thead>
+                    <thead className="bg-[#121212] text-[#B3B3B3]"><tr><th className="px-5 py-3">Résultat</th><th className="px-5 py-3 text-right">{formatMonth(comparison.beforeBounds.start)}</th><th className="px-5 py-3 text-right">{formatMonth(comparison.afterBounds.start)}</th><th className="px-5 py-3 text-right">Évolution</th></tr></thead>
                     <tbody className="divide-y divide-[#282828]">
                       {searchResults.map((item) => (
                         <tr key={item.key} className="hover:bg-white/[0.03]">
